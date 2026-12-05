@@ -1,0 +1,48 @@
+# Gut Ledger with Docker Compose: Linux x86-64 only. See docs/docker.md.
+#
+#   docker compose up demo                      the synthetic demo, at http://127.0.0.1:8766/
+#   docker compose run --rm pipeline <command>  any run.py command (setup, ingest, all, …)
+#
+# Every service is named explicitly; a bare `docker compose up` starts nothing.
+#
+# Every stage starts its tool (fastp, bowtie2, MetaPhlAn, HUMAnN, …) as a container of its
+# own, so `pipeline` gets the host's Docker socket, which is root-equivalent on the host. The
+# host's Docker resolves those containers' bind mounts on the HOST, so the two data
+# directories are mounted at the same absolute path inside `pipeline` as outside it. Put
+# absolute paths in .env and create the directories first (docs/docker.md):
+#   GUT_DIR      reads, results, reports, reference databases   the reads are irreplaceable: back them up
+#   GENOMES_DIR  Genome Ledger's data root, read-only           VCFs, family.tsv, the GRCh38 FASTA
+name: gut-ledger
+
+services:
+  # On demand: `docker compose run --rm pipeline all <sample>`. Not started by `up`.
+  pipeline:
+    build: .
+    image: gut-ledger:local
+    platform: linux/amd64
+    profiles: ["cli"]
+    # Run as you, so files in GUT_DIR are yours; DOCKER_GID lets you use the socket.
+    user: "${PUID:-1000}:${PGID:-1000}"
+    group_add:
+      - "${DOCKER_GID:-999}"
+    environment:
+      GUT_ROOT: ${GUT_DIR:-${PWD}/data/gut}
+      GENOMES_ROOT: ${GENOMES_DIR:-${PWD}/data/genomes}
+    volumes:
+      - ${GUT_DIR:-${PWD}/data/gut}:${GUT_DIR:-${PWD}/data/gut}
+      - ${GENOMES_DIR:-${PWD}/data/genomes}:${GENOMES_DIR:-${PWD}/data/genomes}:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+
+  # The zero-data demo: builds the synthetic person's reports inside the container and serves
+  # them. Nothing is written to your disk; no socket, no data directories.
+  demo:
+    image: gut-ledger:local
+    build: .
+    platform: linux/amd64
+    profiles: ["demo"]
+    user: "${PUID:-1000}:${PGID:-1000}"
+    tmpfs:
+      - /demo:mode=1777
+    entrypoint: ["sh", "-c", "python run.py demo --out /demo/gut && exec python -m http.server 8766 --bind 0.0.0.0 --directory /demo/gut/reports/Demo"]
+    ports:
+      - "127.0.0.1:${SERVE_PORT:-8766}:8766"   # this host only

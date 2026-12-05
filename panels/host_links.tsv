@@ -1,0 +1,15 @@
+# Host genotype ↔ gut marker links. Positions are GRCh38 with Ensembl contig names.
+# Genotyped from the person's Genome Ledger VCF; absent or no-call records are unknown.
+# Reference genotype requires independent reference-confidence evidence.
+# gut_markers refer to panels/marker_genes.tsv `marker` or to a MetaPhlAn taxon (s__...);
+# empty where the link is to the host's own biology rather than a measured marker.
+link	gene	rsid	chrom	pos	ref	alt	gut_markers	note
+lactase	LCT	rs4988235	2	135851076	G	A		alt (A) is dominant lactase persistence; persistent → microbial lactose capacity is moot
+secretor	FUT2	rs601338	19	48703417	G	A	s__Bifidobacterium_longum;s__Bifidobacterium_adolescentis	A/A = non-secretor → genetically lower Bifidobacterium
+folate_cycle	MTHFR	rs1801133	1	11796321	G	A		A/A = 677TT; colonic B-vitamin synthesis contributes little to host status — measure homocysteine
+tmao_host	FMO3	rs2266782	1	171107825	G	A	tma_choline;tma_carnitine	E158K, modest loss of hepatic TMA→TMAO conversion
+urate_gut	ABCG2	rs2231142	4	88131171	G	T	urate_degradation	Q141K; ABCG2 carries ~1/3 of urate excretion into the gut
+nod2_r702w	NOD2	rs2066844	16	50712015	C	T	s__Faecalibacterium_prausnitzii	Crohn's risk; pairs with Faecalibacterium / Proteobacteria bloom
+nod2_g908r	NOD2	rs2066845	16	50722629	G	C	s__Faecalibacterium_prausnitzii	Crohn's risk
+celiac_dq25	HLA-DQA1/DQB1	rs2187668	6	32638107	C	T		DQ2.5 tag; celiac risk is a host (HLA) trait, so gut gluten-degrading genes say nothing about it
+celiac_dq8	HLA-DQB1	rs7454108	6	32713706	T	C		DQ8 tag

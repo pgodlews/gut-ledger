@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+# data lives under GUT_ROOT (~/microbiome), never here
+*.fastq.gz
+*.fq.gz
+*.bam
+demo_output/

@@ -1,0 +1,15 @@
+[project]
+name = "gut-ledger"
+version = "0.1.0"
+description = "Shotgun gut-metagenome profiling joined to host genotypes from Genome Ledger"
+license = "MIT"
+readme = "README.md"
+requires-python = ">=3.11"
+# Stages are stdlib-only on purpose: the compute host needs no uv, and the heavy tools run in Docker.
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

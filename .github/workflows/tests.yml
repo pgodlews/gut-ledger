@@ -1,0 +1,31 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv run pytest -q
+      - name: Zero-data demo
+        run: uv run python run.py demo
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose build demo
+      - name: Demo serves the timeline
+        run: |
+          docker compose up -d demo
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8766/ >/dev/null && break; sleep 2; done
+          curl -sf http://127.0.0.1:8766/Demo_gut_timeline.html | grep -q "Demo only"
+          docker compose down
